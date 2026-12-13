@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Emocional Escolar - Sentir para Cuidar</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="emoji">🧠</span>
+                <h1>Mapa Emocional</h1>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-view="home">Início</button>
+                <button class="nav-btn" data-view="survey">Participar</button>
+                <button class="nav-btn" data-view="map">Mapa</button>
+                <button class="nav-btn" data-view="analytics">Análises</button>
+                <button class="nav-btn" data-view="about">Sobre</button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Home View -->
+            <section id="home-view" class="view active">
+                <div class="hero">
+                    <h2>Bem-vindo ao Mapa Emocional Escolar</h2>
+                    <p class="subtitle">Uma ferramenta segura e anônima para cuidar do bem-estar emocional na nossa escola</p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-number" id="total-responses">0</div>
+                            <div class="stat-label">Participações</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-number" id="locations-mapped">0</div>
+                            <div class="stat-label">Locais Mapeados</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🤖</div>
+                            <div class="stat-number" id="ai-insights">0</div>
+                            <div class="stat-label">Insights Gerados</div>
+                        </div>
+                    </div>
+
+                    <div class="cta-buttons">
+                        <button class="btn btn-primary" onclick="showView('survey')">
+                            Participar Agora
+                        </button>
+                        <button class="btn btn-secondary" onclick="showView('map')">
+                            Ver Mapa Emocional
+                        </button>
+                    </div>
+
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <span class="info-icon">🔒</span>
+                            <h3>100% Anônimo</h3>
+                            <p>Seus dados são completamente anônimos. Não coletamos nome, turma ou qualquer informação pessoal.</p>
+                        </div>
+                        <div class="info-card">
+                            <span class="info-icon">🎯</span>
+                            <h3>Prevenção</h3>
+                            <p>Ajudamos a escola a identificar padrões e criar ações de cuidado antes dos problemas se agravarem.</p>
+                        </div>
+                        <div class="info-card">
+                            <span class="info-icon">🤝</span>
+                            <h3>Coletivo</h3>
+                            <p>Os resultados são sempre apresentados de forma coletiva, nunca individual.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Survey View -->
+            <section id="survey-view" class="view">
+                <div class="survey-container">
+                    <div class="survey-header">
+                        <h2>Como você está se sentindo?</h2>
+                        <p>Suas respostas são anônimas e ajudam a criar um ambiente escolar mais acolhedor</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="survey-progress"></div>
+                        </div>
+                        <p class="progress-text">Questão <span id="current-question">1</span> de <span id="total-questions">5</span></p>
+                    </div>
+
+                    <form id="emotional-survey" class="survey-form">
+                        <!-- Question 1 -->
+                        <div class="question active" data-question="1">
+                            <h3>Como você está se sentindo hoje?</h3>
+                            <div class="emotion-grid">
+                                <label class="emotion-option">
+                                    <input type="radio" name="feeling" value="muito-bem" required>
+                                    <span class="emotion-card">
+                                        <span class="emotion-emoji">😊</span>
+                                        <span class="emotion-label">Muito Bem</span>
+                                    </span>
+                                </label>
+                                <label class="emotion-option">
+                                    <input type="radio" name="feeling" value="bem" required>
+                                    <span class="emotion-card">
+                                        <span class="emotion-emoji">🙂</span>
+                                        <span class="emotion-label">Bem</span>
+                                    </span>
+                                </label>
+                                <label class="emotion-option">
+                                    <input type="radio" name="feeling" value="neutro" required>
+                                    <span class="emotion-card">
+                                        <span class="emotion-emoji">😐</span>
+                                        <span class="emotion-label">Neutro</span>
+                                    </span>
+                                </label>
+                                <label class="emotion-option">
+                                    <input type="radio" name="feeling" value="preocupado" required>
+                                    <span class="emotion-card">
+                                        <span class="emotion-emoji">😟</span>
+                                        <span class="emotion-label">Preocupado</span>
+                                    </span>
+                                </label>
+                                <label class="emotion-option">
+                                    <input type="radio" name="feeling" value="sobrecarregado" required>
+                                    <span class="emotion-card">
+                                        <span class="emotion-emoji">😰</span>
+                                        <span class="emotion-label">Sobrecarregado</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Question 2 -->
+                        <div class="question" data-question="2">
+                            <h3>Qual seu nível de estresse esta semana?</h3>
+                            <div class="slider-container">
+                                <input type="range" name="stress" min="1" max="10" value="5" class="stress-slider" id="stress-slider">
+                                <div class="slider-labels">
+                                    <span>1 - Muito Baixo</span>
+                                    <span class="slider-value" id="stress-value">5</span>
+                                    <span>10 - Muito Alto</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Question 3 -->
+                        <div class="question" data-question="3">
+                            <h3>O ambiente escolar tem sido acolhedor?</h3>
+                            <div class="radio-list">
+                                <label class="radio-option">
+                                    <input type="radio" name="environment" value="muito-acolhedor" required>
+                                    <span>Sim, muito acolhedor</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="environment" value="acolhedor" required>
+                                    <span>Sim, é acolhedor</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="environment" value="neutro" required>
+                                    <span>Neutro</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="environment" value="pouco-acolhedor" required>
+                                    <span>Poderia ser mais acolhedor</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="environment" value="nao-acolhedor" required>
+                                    <span>Não está acolhedor</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Question 4 -->
+                        <div class="question" data-question="4">
+                            <h3>Em qual local da escola você passa mais tempo?</h3>
+                            <div class="location-grid">
+                                <label class="location-option">
+                                    <input type="radio" name="location" value="sala-aula" required>
+                                    <span class="location-card">
+                                        <span class="location-icon">🏫</span>
+                                        <span class="location-label">Sala de Aula</span>
+                                    </span>
+                                </label>
+                                <label class="location-option">
+                                    <input type="radio" name="location" value="patio" required>
+                                    <span class="location-card">
+                                        <span class="location-icon">🌳</span>
+                                        <span class="location-label">Pátio</span>
+                                    </span>
+                                </label>
+                                <label class="location-option">
+                                    <input type="radio" name="location" value="biblioteca" required>
+                                    <span class="location-card">
+                                        <span class="location-icon">📚</span>
+                                        <span class="location-label">Biblioteca</span>
+                                    </span>
+                                </label>
+                                <label class="location-option">
+                                    <input type="radio" name="location" value="refeitorio" required>
+                                    <span class="location-card">
+                                        <span class="location-icon">🍽️</span>
+                                        <span class="location-label">Refeitório</span>
+                                    </span>
+                                </label>
+                                <label class="location-option">
+                                    <input type="radio" name="location" value="corredores" required>
+                                    <span class="location-card">
+                                        <span class="location-icon">🚶</span>
+                                        <span class="location-label">Corredores</span>
+                                    </span>
+                                </label>
+                                <label class="location-option">
+                                    <input type="radio" name="location" value="quadra" required>
+                                    <span class="location-card">
+                                        <span class="location-icon">⚽</span>
+                                        <span class="location-label">Quadra</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Question 5 -->
+                        <div class="question" data-question="5">
+                            <h3>Gostaria de compartilhar algo mais? (opcional)</h3>
+                            <textarea name="comments" rows="4" placeholder="Escreva aqui suas observações ou sugestões..." class="text-input"></textarea>
+                            <p class="help-text">Esta mensagem é anônima e pode ajudar a escola a entender melhor as necessidades dos estudantes.</p>
+                        </div>
+
+                        <div class="survey-navigation">
+                            <button type="button" class="btn btn-secondary" id="prev-btn" onclick="previousQuestion()" disabled>
+                                ← Anterior
+                            </button>
+                            <button type="button" class="btn btn-primary" id="next-btn" onclick="nextQuestion()">
+                                Próxima →
+                            </button>
+                            <button type="submit" class="btn btn-success" id="submit-btn" style="display: none;">
+                                Enviar Respostas ✓
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="survey-success" class="success-message" style="display: none;">
+                        <div class="success-icon">✓</div>
+                        <h3>Obrigado pela sua participação!</h3>
+                        <p>Suas respostas foram registradas de forma anônima e ajudarão a melhorar o ambiente escolar.</p>
+                        <button class="btn btn-primary" onclick="resetSurvey()">Nova Participação</button>
+                        <button class="btn btn-secondary" onclick="showView('map')">Ver Mapa Emocional</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Map View -->
+            <section id="map-view" class="view">
+                <div class="map-container">
+                    <div class="map-header">
+                        <h2>Mapa de Calor Emocional</h2>
+                        <p>Visualização dos dados emocionais coletados por localização</p>
+                        <div class="map-legend">
+                            <span class="legend-item"><span class="legend-color" style="background: #4ade80;"></span> Bem-estar</span>
+                            <span class="legend-item"><span class="legend-color" style="background: #fbbf24;"></span> Atenção</span>
+                            <span class="legend-item"><span class="legend-color" style="background: #f87171;"></span> Sobrecarga</span>
+                        </div>
+                    </div>
+                    
+                    <div class="map-toolbar">
+                        <div class="map-toolbar-info">
+                            <span class="map-pin">📍</span>
+                            <span>E. E. Waldemir Barros da Silva — Vila Moreninha II, Campo Grande/MS</span>
+                        </div>
+                        <div class="map-toolbar-actions">
+                            <button type="button" class="btn btn-small btn-secondary" id="recenter-btn" onclick="recenterMap()" title="Voltar a visão para a escola">
+                                🎯 Centralizar na escola
+                            </button>
+                            <button type="button" class="btn btn-small btn-secondary" id="edit-toggle-btn" onclick="toggleEditMode()" title="Arraste os pontos para o local exato">
+                                ✏️ Ajustar pontos
+                            </button>
+                            <button type="button" class="btn btn-small btn-success" id="save-positions-btn" onclick="saveMarkerPositions()" style="display: none;">
+                                💾 Salvar posições
+                            </button>
+                            <button type="button" class="btn btn-small btn-secondary" id="reset-positions-btn" onclick="resetMarkerPositions()" style="display: none;">
+                                ↺ Restaurar padrão
+                            </button>
+                        </div>
+                    </div>
+                    <p class="map-edit-hint" id="map-edit-hint" style="display: none;">
+                        Modo de ajuste ativo: arraste cada ponto até o local exato no prédio da escola e clique em <strong>Salvar posições</strong>.
+                    </p>
+
+                    <div id="emotion-map" class="emotion-map"></div>
+
+                    <div class="location-details" id="location-details">
+                        <h3>Detalhes por Localização</h3>
+                        <div id="location-cards" class="location-cards"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics View -->
+            <section id="analytics-view" class="view">
+                <div class="analytics-container">
+                    <h2>Análises com IA</h2>
+                    <p class="subtitle">Insights gerados automaticamente sobre o bem-estar emocional na escola</p>
+
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h3>📊 Distribuição Emocional</h3>
+                            <canvas id="emotion-chart"></canvas>
+                        </div>
+
+                        <div class="analytics-card">
+                            <h3>📍 Análise por Local</h3>
+                            <canvas id="location-chart"></canvas>
+                        </div>
+
+                        <div class="analytics-card full-width">
+                            <h3>🤖 Insights da IA</h3>
+                            <div id="ai-insights-container" class="insights-list">
+                                <div class="insight-loading">
+                                    <div class="spinner"></div>
+                                    <p>Analisando dados com IA...</p>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="generateAIInsights()" id="generate-insights-btn">
+                                Gerar Novas Análises
+                            </button>
+                        </div>
+
+                        <div class="analytics-card full-width">
+                            <h3>💡 Sugestões de Ações</h3>
+                            <div id="suggestions-container" class="suggestions-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About View -->
+            <section id="about-view" class="view">
+                <div class="about-container">
+                    <h2>Sobre o Projeto</h2>
+                    
+                    <div class="about-section">
+                        <h3>🎯 Objetivo</h3>
+                        <p>O Mapa Emocional Escolar é uma ferramenta educativa e anônima que utiliza IA e tecnologia para mapear o bem-estar emocional dos estudantes, gerando insights que ajudam a escola a criar um ambiente mais acolhedor e saudável.</p>
+                    </div>
+
+                    <div class="about-section">
+                        <h3>🔒 Privacidade e Segurança</h3>
+                        <ul>
+                            <li>✓ Dados 100% anônimos</li>
+                            <li>✓ Sem coleta de informações pessoais</li>
+                            <li>✓ Resultados sempre coletivos, nunca individuais</li>
+                            <li>✓ Sem diagnósticos médicos ou psicológicos</li>
+                            <li>✓ Foco em prevenção e acolhimento</li>
+                        </ul>
+                    </div>
+
+                    <div class="about-section">
+                        <h3>🛠️ Tecnologias</h3>
+                        <ul>
+                            <li>Frontend: HTML5, CSS3, JavaScript moderno</li>
+                            <li>Gráficos: Chart.js</li>
+                            <li>IA: API Gemini (Google)</li>
+                            <li>Armazenamento: localStorage (navegador)</li>
+                            <li>Design: Responsivo e acessível</li>
+                        </ul>
+                    </div>
+
+                    <div class="about-section">
+                        <h3>📚 Alinhamento BNCC</h3>
+                        <ul>
+                            <li>Cultura Digital</li>
+                            <li>Projeto de Vida</li>
+                            <li>Competência Socioemocional</li>
+                            <li>Pensamento Científico e Crítico</li>
+                            <li>Responsabilidade e Cidadania</li>
+                        </ul>
+                    </div>
+
+                    <div class="about-section">
+                        <h3>👨‍🏫 Desenvolvido por</h3>
+                        <p>Escola Estadual Waldemir Barros da Silva<br>
+                        Campo Grande, MS - Brasil<br>
+                        Projeto de Tecnologia Educacional e Saúde Mental</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2025 Mapa Emocional Escolar - Todos os direitos reservados</p>
+            <p class="footer-note">Este projeto não substitui acompanhamento profissional de saúde mental</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="script.js"></script>
+</body>
+</html>
